@@ -21,6 +21,11 @@ Optional:
         - materialized_views_to_include (optional)
         - tables_to_exclude (optional)
         - tables_to_include (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -42,6 +47,12 @@ EOT
       materialized_views_to_include = optional(set(string))
       tables_to_exclude             = optional(set(string))
       tables_to_include             = optional(set(string))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
