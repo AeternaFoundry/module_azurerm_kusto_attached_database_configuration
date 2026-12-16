@@ -98,6 +98,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_attached_database_configurations : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_attached_database_configurations : (
         (can(regex("^[a-z][a-z0-9\\-]+$", v.cluster_name))) && (length(v.cluster_name) >= 4 && length(v.cluster_name) <= 22)
       )
     ])
@@ -109,7 +117,15 @@ EOT
         ((!can(regex("^[\\s]+$", v.database_name))) && (can(regex("^[a-zA-Z0-9\\s._-]+$", v.database_name))) && (length(v.database_name) >= 0 && length(v.database_name) <= 260)) || (contains(["*"], v.database_name))
       )
     ])
-    error_message = "any of: all of: must not consist of whitespaces only; may only contain alphanumeric characters, whitespaces, dashes, underscores and dots; must be between 0 and 260 characters; must be one of: *"
+    error_message = "any of: all of: must not consist of whitespaces only; may only contain alphanumeric characters, whitespaces, dashes, underscores and dots; must be between 0 and 260 characters; must be one of: \"*\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_attached_database_configurations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cluster_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -133,8 +149,7 @@ EOT
         v.default_principal_modification_kind == null || (contains(["None", "Replace", "Union"], v.default_principal_modification_kind))
       )
     ])
-    error_message = "must be one of: None, Replace, Union"
+    error_message = "must be one of: \"None\", \"Replace\", \"Union\""
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
